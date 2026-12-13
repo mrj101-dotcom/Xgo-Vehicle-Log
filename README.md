@@ -88,3 +88,10 @@ Local draft only. Not published, not on GitHub, not on Gumroad. Awaiting Joel's 
 - jsdom functional tests passed 23/23: seed totals (105.5 km, $130.40 fuel, $165.00 maintenance, $295.40 total spend, 68.7 L/100 km), add trip, add fuel, add maintenance, delete entry, CSV export contents, validation rejection, localStorage persistence, clear-all and reset-to-demo.
 - Re-tested after v100.0 upgrade (13 Dec 2026): **70/70 pass, 0 errors** (jsdom, `/tmp/vehicle-v100-test.js`) — including seed totals unchanged (105.5 km, $130.40 fuel, $165.00 maintenance, $295.40 total, 68.7 L/100 km, odometer 12,106 km), fuel stats (avg ~$1.80/L, cost/km ~$1.24), service reminder (due 2027-12-05, 9,894.5 km to go), monthly summary (Dec 2026), add/edit/delete/undo, future-date and duplicate rejection, search/date/purpose filters, km sort, full + per-section CSV, CSV import (adds valid, skips bad, escapes commas), JSON backup/restore (incl. bad-shape and invalid-JSON rejection), vehicle-profile edit, v100 localStorage key, legacy v1 migration, XSS escaping, demo-log cap/clear, reset, 375px media query, print stylesheet, viewport meta and not-tax-advice wording.
 - Phone (375px) layout verified by CSS audit only — no headless browser was available in this session for a screenshot: single-column forms, 2-column stats, full-width buttons and horizontally scrolling tables are all in the ≤480px rules, and the only fixed widths are `max-width` containers (1100px page, 680px header text) that shrink. A live phone check is still worth doing before any publish.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
