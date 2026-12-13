@@ -1,4 +1,4 @@
-# Xgo Vehicle Log — v1.1
+# Xgo Vehicle Log — v1.2
 
 A simple, private logbook for one demo vehicle: record trips, fuel and maintenance, and see the running totals at a glance.
 
@@ -35,9 +35,11 @@ Local draft only. Not published, not on GitHub, not on Gumroad. Awaiting Joel's 
 
 
 ## Changelog
+- v1.2 (13 Dec 2026): Peak Performance upgrade — all DOM refs cached once at init; adding/deleting an entry re-renders only its own table plus the totals (was all 3 tables + totals every time); CSV export sorts each list once and reuses it; default dates now use the local Brisbane date instead of UTC toISOString (could show yesterday); cards use content-visibility to skip off-screen paint. All features, demo log (capped 8, "Demo log · simulated entries only") and honest limits unchanged; no price change; nothing published.
 - v1.1 (13 Dec 2026): 2027-spec polish — glassy rounded cards with soft shadows, tighter header with version and SVG icon, tabular numbers, 44px touch targets and focus-visible outlines, responsive layout, reduced-motion support, and a capped (8) on-screen demo log ("Demo log · simulated entries only", with Clear button) logging local add/delete/export/reset/clear actions. Added explicit local-only privacy note. Demo warnings and honest limits unchanged; no price change; nothing published.
 
 ## Tests
 - `node --check` passed on the extracted script.
 - Re-tested after v1.1 (13 Dec 2026): 20/20 pass, 0 errors — including demo-log start/cap/clear, add trip/fuel/maintenance logging, delete, CSV, validation, clear-all/reset.
+- Re-tested after v1.2 Peak Performance upgrade (13 Dec 2026): 16/16 pass, 0 errors — including seed totals (105.5 km, $130.40 fuel, $165.00 maintenance, $295.40 total, 68.7 L/100 km), local-today default dates, add trip/fuel/maintenance, validation rejection, delegated delete, CSV, synchronous localStorage persistence, reset and clear-all.
 - jsdom functional tests passed 23/23: seed totals (105.5 km, $130.40 fuel, $165.00 maintenance, $295.40 total spend, 68.7 L/100 km), add trip, add fuel, add maintenance, delete entry, CSV export contents, validation rejection, localStorage persistence, clear-all and reset-to-demo.

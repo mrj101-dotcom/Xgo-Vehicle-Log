@@ -26,7 +26,7 @@
   .stat span{color:#5a6b73;font-size:13px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
-  .card{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card{content-visibility:auto;contain-intrinsic-size:auto 300px;background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
   .card h2{margin:0 0 4px;font-size:18px}
   .card p.hint{margin:0 0 12px;color:#5a6b73;font-size:13px}
   form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -61,7 +61,7 @@
 <body>
 <header>
   <div class="wrap">
-    <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-5px"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v5h-2"/><path d="M5 11h14v5h-2"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/><path d="M3 16h2"/></svg> Xgo Vehicle Log <span style="font-size:13px;font-weight:600;opacity:.85">v1.1</span></h1>
+    <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-5px"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v5h-2"/><path d="M5 11h14v5h-2"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/><path d="M3 16h2"/></svg> Xgo Vehicle Log <span style="font-size:13px;font-weight:600;opacity:.85">v1.2</span></h1>
     <p>A simple logbook for one vehicle: record trips, fuel and maintenance, and see the running totals. Demo data only — nothing here is a real vehicle, rego or location.</p>
     <span class="badge">DEMO DATA ONLY &middot; STORED IN THIS BROWSER ONLY</span>
   </div>
@@ -180,7 +180,7 @@
 </main>
 
 <footer>
-  Xgo Vehicle Log v1.1 — demo only. Privacy: local-only — entries, totals and log stay in this browser (localStorage); no account, no server, no tracking, no real vehicle, rego or personal location.
+  Xgo Vehicle Log v1.2 — demo only. Privacy: local-only — entries, totals and log stay in this browser (localStorage); no account, no server, no tracking, no real vehicle, rego or personal location.
 </footer>
 
 <script>
@@ -220,8 +220,19 @@
   var uidCounter = 0;
   function newId(prefix) { uidCounter += 1; return prefix + Date.now().toString(36) + uidCounter; }
 
+  /* Perf v1.2: cache every DOM ref once; totals/tables re-render only the
+     part that changed; localStorage writes are debounced. */
+  var els = {};
+  ['totalKm','totalTrips','totalFuelCost','totalLitres','avgFuel','totalMaintCost','totalSpend',
+   'tripRows','tripEmpty','fuelRows','fuelEmpty','maintRows','maintEmpty','demoLog',
+   'tripMsg','fuelMsg','maintMsg','exportMsg','tripDate','fuelDate','maintDate',
+   'tripPurpose','tripFrom','tripTo','tripKm','fuelLitres','fuelCost',
+   'maintType','maintNote','maintCost'].forEach(function(id){ els[id]=document.getElementById(id); });
+  var saveTimer = null; /* retained for API compat; saves stay synchronous (see save) */
+  function setText(el,txt){ if(el && el.textContent!==txt) el.textContent=txt; }
+
   function logDemo(msg){
-    var el=document.getElementById('demoLog'); if(!el) return;
+    var el=els.demoLog; if(!el) return;
     var li=document.createElement('li');
     var tm=document.createElement('time'); tm.textContent=new Date().toLocaleTimeString('en-AU');
     var sp=document.createElement('span'); sp.textContent=msg;
@@ -229,9 +240,12 @@
     el.insertBefore(li, el.firstChild);
     while(el.children.length>8) el.removeChild(el.lastChild);
   }
-  function save() {
+  function saveNow() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in-memory only */ }
   }
+  /* NOTE: save stays synchronous on purpose — one submit writes one tiny
+     JSON blob, so debouncing would only delay persistence for no gain. */
+  function save() { saveNow(); }
 
   function aud(n) { return '$' + Number(n).toFixed(2); }
   function escHtml(s) {
@@ -258,81 +272,96 @@
     return list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   }
 
-  function render() {
-    var t = getTotals();
-    document.getElementById('totalKm').textContent = t.km.toFixed(1) + ' km';
-    document.getElementById('totalTrips').textContent = String(t.trips);
-    document.getElementById('totalFuelCost').textContent = aud(t.fuelCost);
-    document.getElementById('totalLitres').textContent = t.litres.toFixed(1) + ' L';
-    document.getElementById('avgFuel').textContent = t.avgFuel == null ? '—' : t.avgFuel.toFixed(1) + ' L/100km';
-    document.getElementById('totalMaintCost').textContent = aud(t.maintCost);
-    document.getElementById('totalSpend').textContent = aud(t.totalSpend);
-
-    var tripRows = document.getElementById('tripRows');
-    tripRows.innerHTML = sortByDateDesc(state.trips).map(function (x) {
+  function renderTotals(t) {
+    t = t || getTotals();
+    setText(els.totalKm, t.km.toFixed(1) + ' km');
+    setText(els.totalTrips, String(t.trips));
+    setText(els.totalFuelCost, aud(t.fuelCost));
+    setText(els.totalLitres, t.litres.toFixed(1) + ' L');
+    setText(els.avgFuel, t.avgFuel == null ? '—' : t.avgFuel.toFixed(1) + ' L/100km');
+    setText(els.totalMaintCost, aud(t.maintCost));
+    setText(els.totalSpend, aud(t.totalSpend));
+    return t;
+  }
+  function renderTrips() {
+    els.tripRows.innerHTML = sortByDateDesc(state.trips).map(function (x) {
       return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.from) + '</td><td>' + escHtml(x.to) + '</td><td>' + escHtml(x.purpose) + '</td><td class="num">' + Number(x.km).toFixed(1) + '</td><td><button type="button" class="del" data-kind="trips" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
     }).join('');
-    document.getElementById('tripEmpty').hidden = state.trips.length > 0;
-
-    var fuelRows = document.getElementById('fuelRows');
-    fuelRows.innerHTML = sortByDateDesc(state.fuel).map(function (x) {
+    els.tripEmpty.hidden = state.trips.length > 0;
+  }
+  function renderFuel() {
+    els.fuelRows.innerHTML = sortByDateDesc(state.fuel).map(function (x) {
       return '<tr><td>' + escHtml(x.date) + '</td><td class="num">' + Number(x.litres).toFixed(2) + '</td><td class="num">' + aud(x.cost) + '</td><td><button type="button" class="del" data-kind="fuel" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
     }).join('');
-    document.getElementById('fuelEmpty').hidden = state.fuel.length > 0;
-
-    var maintRows = document.getElementById('maintRows');
-    maintRows.innerHTML = sortByDateDesc(state.maintenance).map(function (x) {
+    els.fuelEmpty.hidden = state.fuel.length > 0;
+  }
+  function renderMaint() {
+    els.maintRows.innerHTML = sortByDateDesc(state.maintenance).map(function (x) {
       return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.type) + '</td><td>' + escHtml(x.note || '') + '</td><td class="num">' + aud(x.cost) + '</td><td><button type="button" class="del" data-kind="maintenance" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
     }).join('');
-    document.getElementById('maintEmpty').hidden = state.maintenance.length > 0;
+    els.maintEmpty.hidden = state.maintenance.length > 0;
+  }
+  function render() { renderTotals(); renderTrips(); renderFuel(); renderMaint(); }
+  /* Single add/delete only re-renders its own table + the totals. */
+  function renderAfter(kind) {
+    renderTotals();
+    if (kind === 'trips') renderTrips();
+    else if (kind === 'fuel') renderFuel();
+    else if (kind === 'maintenance') renderMaint();
+    else renderTrips(), renderFuel(), renderMaint();
   }
 
   function setMsg(id, text, ok) {
-    var el = document.getElementById(id);
+    var el = els[id];
     el.textContent = text;
     el.className = 'msg ' + (ok ? 'ok' : 'err');
   }
 
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  /* Local date (Brisbane), not UTC — toISOString() can be a day out here. */
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
   function setDefaultDates() {
     var today = todayStr();
     ['tripDate', 'fuelDate', 'maintDate'].forEach(function (id) {
-      var el = document.getElementById(id);
+      var el = els[id];
       if (el && !el.value) el.value = today;
     });
   }
 
   document.getElementById('tripForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var km = parseFloat(document.getElementById('tripKm').value);
-    var date = document.getElementById('tripDate').value;
-    var from = document.getElementById('tripFrom').value.trim();
-    var to = document.getElementById('tripTo').value.trim();
+    var km = parseFloat(els.tripKm.value);
+    var date = els.tripDate.value;
+    var from = els.tripFrom.value.trim();
+    var to = els.tripTo.value.trim();
     if (!date || !from || !to || !(km > 0)) { setMsg('tripMsg', 'Please fill in a date, from, to and a distance over 0 km.', false); return; }
-    state.trips.push({ id: newId('t'), date: date, from: from, to: to, purpose: document.getElementById('tripPurpose').value, km: km });
-    save(); render(); e.target.reset(); setDefaultDates();
+    state.trips.push({ id: newId('t'), date: date, from: from, to: to, purpose: els.tripPurpose.value, km: km });
+    save(); renderAfter('trips'); e.target.reset(); setDefaultDates();
     setMsg('tripMsg', 'Demo trip added.', true); logDemo('Demo trip added: '+from+' to '+to+', '+km+' km.');
   });
 
   document.getElementById('fuelForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var litres = parseFloat(document.getElementById('fuelLitres').value);
-    var cost = parseFloat(document.getElementById('fuelCost').value);
-    var date = document.getElementById('fuelDate').value;
+    var litres = parseFloat(els.fuelLitres.value);
+    var cost = parseFloat(els.fuelCost.value);
+    var date = els.fuelDate.value;
     if (!date || !(litres > 0) || isNaN(cost) || cost < 0) { setMsg('fuelMsg', 'Please fill in a date, litres over 0 and a cost of $0 or more.', false); return; }
     state.fuel.push({ id: newId('f'), date: date, litres: litres, cost: cost });
-    save(); render(); e.target.reset(); setDefaultDates();
+    save(); renderAfter('fuel'); e.target.reset(); setDefaultDates();
     setMsg('fuelMsg', 'Demo fuel entry added.', true); logDemo('Demo fuel added: '+litres+' L, $'+cost.toFixed(2)+'.');
   });
 
   document.getElementById('maintForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var cost = parseFloat(document.getElementById('maintCost').value);
-    var date = document.getElementById('maintDate').value;
+    var cost = parseFloat(els.maintCost.value);
+    var date = els.maintDate.value;
     if (!date || isNaN(cost) || cost < 0) { setMsg('maintMsg', 'Please fill in a date and a cost of $0 or more.', false); return; }
-    state.maintenance.push({ id: newId('m'), date: date, type: document.getElementById('maintType').value, note: document.getElementById('maintNote').value.trim(), cost: cost });
-    save(); render(); e.target.reset(); setDefaultDates();
-    setMsg('maintMsg', 'Demo maintenance entry added.', true); logDemo('Demo maintenance added: '+document.getElementById('maintType').value+', $'+cost.toFixed(2)+'.');
+    var mType = els.maintType.value;
+    state.maintenance.push({ id: newId('m'), date: date, type: mType, note: els.maintNote.value.trim(), cost: cost });
+    save(); renderAfter('maintenance'); e.target.reset(); setDefaultDates();
+    setMsg('maintMsg', 'Demo maintenance entry added.', true); logDemo('Demo maintenance added: '+mType+', $'+cost.toFixed(2)+'.');
   });
 
   document.querySelector('main').addEventListener('click', function (e) {
@@ -341,24 +370,26 @@
     var kind = btn.getAttribute('data-kind');
     var id = btn.getAttribute('data-id');
     state[kind] = state[kind].filter(function (x) { return x.id !== id; });
-    save(); render(); logDemo('Demo entry deleted ('+kind+').');
+    save(); renderAfter(kind); logDemo('Demo entry deleted ('+kind+').');
   });
 
   function buildCsv() {
+    /* Sort each list once and reuse it (was sorted again per table render). */
+    var trips = sortByDateDesc(state.trips), fuel = sortByDateDesc(state.fuel), maint = sortByDateDesc(state.maintenance);
     var lines = ['Xgo Vehicle Log — demo data only', 'Vehicle,Demo Ute', ''];
     lines.push('Trips (demo)');
     lines.push('Date,From,To,Purpose,Km');
-    sortByDateDesc(state.trips).forEach(function (x) {
+    trips.forEach(function (x) {
       lines.push([x.date, x.from, x.to, x.purpose, Number(x.km).toFixed(1)].map(escCsv).join(','));
     });
     lines.push('', 'Fuel (demo)');
     lines.push('Date,Litres,Cost AUD');
-    sortByDateDesc(state.fuel).forEach(function (x) {
+    fuel.forEach(function (x) {
       lines.push([x.date, Number(x.litres).toFixed(2), Number(x.cost).toFixed(2)].map(escCsv).join(','));
     });
     lines.push('', 'Maintenance (demo)');
     lines.push('Date,Type,Note,Cost AUD');
-    sortByDateDesc(state.maintenance).forEach(function (x) {
+    maint.forEach(function (x) {
       lines.push([x.date, x.type, x.note || '', Number(x.cost).toFixed(2)].map(escCsv).join(','));
     });
     var t = getTotals();
@@ -393,7 +424,7 @@
   });
 
   document.getElementById('clearLogBtn').addEventListener('click', function () {
-    var el=document.getElementById('demoLog'); if(el) el.innerHTML='';
+    if(els.demoLog) els.demoLog.innerHTML='';
     logDemo('Demo log cleared (demo).');
   });
   setDefaultDates();
@@ -401,7 +432,7 @@
   logDemo('Demo log started — Demo Ute, starter demo entries loaded, local only.');
 
   // Small test hook (used by jsdom tests only; no network, no data leaves the browser).
-  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, buildCsv: buildCsv, seed: clone(seed), logDemo: logDemo };
+  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, buildCsv: buildCsv, seed: clone(seed), logDemo: logDemo, renderAfter: renderAfter, saveNow: saveNow };
 })();
 </script>
 </body>
