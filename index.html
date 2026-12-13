@@ -3,15 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xgo Vehicle Log — Demo</title>
+<title>Xgo Vehicle Log v100.0 — Demo</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f2f5f7;color:#1c2b33}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f2f5f7;color:#1c2b33;line-height:1.5}
   :root{--radius:16px;--shadow:0 6px 24px rgba(11,61,92,.10),0 1px 4px rgba(11,61,92,.08)}
   header{background:linear-gradient(135deg,#0b3d5c,#0e5578);color:#fff;padding:16px}
-  body{line-height:1.5;background:linear-gradient(180deg,#eef4f7,#f2f5f7 240px)}
-  .stat b,td{font-variant-numeric:tabular-nums}
-  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   header .wrap,main{max-width:1100px;margin:0 auto}
   header h1{margin:0;font-size:28px}
   header p{margin:8px 0 0;opacity:.92;max-width:680px}
@@ -24,6 +21,7 @@
   .stat{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
   .stat b{font-size:26px;display:block}
   .stat span{color:#5a6b73;font-size:13px}
+  .stat .sub{font-size:12px;color:#5a6b73}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
   .card{content-visibility:auto;contain-intrinsic-size:auto 300px;background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
@@ -50,18 +48,58 @@
   th,td{padding:8px 6px;border-bottom:1px solid #e6ebee;text-align:left;vertical-align:top}
   th{color:#5a6b73;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
   td.num,th.num{text-align:right}
-  .del{background:none;border:0;color:#8a1f1f;padding:2px 6px;font-weight:700}
+  th.sortable{cursor:pointer}
+  th.sortable:hover{color:#0b3d5c}
+  .del{background:none;border:0;color:#8a1f1f;padding:2px 6px;font-weight:700;min-height:0}
+  .edit{background:none;border:0;color:#0b3d5c;padding:2px 6px;font-weight:700;min-height:0}
   .empty{color:#5a6b73;font-size:14px;padding:8px 0}
   .msg{font-size:13px;min-height:18px;margin:8px 0 0}
   .msg.err{color:#8a1f1f}.msg.ok{color:#1d6b3a}
   .table-wrap{overflow-x:auto}
+  .stat b,td{font-variant-numeric:tabular-nums}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* v100: filters, reminders, monthly chart */
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
+  @media(max-width:820px){.filters{grid-template-columns:1fr 1fr}}
+  .reminder{border-left:6px solid #0b6e4f;background:#eef7f1;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+  .reminder.due-soon{border-left-color:#a8871f;background:#fdf6e0}
+  .reminder.overdue{border-left-color:#8a1f1f;background:#fdf0f0}
+  .reminder b{font-size:15px}
+  .reminder p{margin:4px 0 0;font-size:13px;color:#33454f}
+  .chart-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .chart-bar{height:14px;background:#0e5578;border-radius:7px;min-width:2px}
+  .chart-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;background:#eef4f7;border:1px solid #dfe6ea;border-radius:999px;padding:2px 8px;font-size:12px;color:#33454f;margin:2px 4px 2px 0}
+  .warn{color:#8a1f1f;font-size:13px}
+  /* v100: phone (375px) — single-column forms, 2-col stats, full-width buttons, smaller header */
+  @media(max-width:480px){
+    header{padding:12px}
+    header h1{font-size:22px}
+    header p{font-size:14px}
+    main{padding:12px}
+    form{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr;gap:8px}
+    .stat{padding:10px}
+    .stat b{font-size:20px}
+    .card{padding:12px}
+    .actions button{flex:1 1 100%}
+    .filters{grid-template-columns:1fr}
+    .chart-row{grid-template-columns:70px 1fr 60px}
+    th,td{padding:6px 4px;font-size:13px}
+  }
+  @media print{
+    header{background:#fff;color:#000}
+    .badge,form,.actions,#demoLogCard,#filterCard,#vehicleFormWrap,.del,.edit,#clearLogBtn{display:none!important}
+    body{background:#fff}
+    .card{box-shadow:none;border:1px solid #999;break-inside:avoid}
+  }
   footer{max-width:1100px;margin:0 auto;padding:0 16px 24px;color:#5a6b73;font-size:13px}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-5px"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v5h-2"/><path d="M5 11h14v5h-2"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/><path d="M3 16h2"/></svg> Xgo Vehicle Log <span style="font-size:13px;font-weight:600;opacity:.85">v1.2</span></h1>
+    <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-5px"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v5h-2"/><path d="M5 11h14v5h-2"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/><path d="M3 16h2"/></svg> Xgo Vehicle Log <span style="font-size:13px;font-weight:600;opacity:.85">v100.0</span></h1>
     <p>A simple logbook for one vehicle: record trips, fuel and maintenance, and see the running totals. Demo data only — nothing here is a real vehicle, rego or location.</p>
     <span class="badge">DEMO DATA ONLY &middot; STORED IN THIS BROWSER ONLY</span>
   </div>
@@ -69,10 +107,27 @@
 
 <main>
   <div class="vehicle">
-    <b>Demo Ute</b>
-    <span>Demo vehicle &mdash; no real rego, no real owner, no real location.</span>
+    <b id="vehicleName">Demo Ute</b>
+    <span id="vehicleMeta">Demo vehicle &mdash; no real rego, no real owner, no real location.</span>
     <span id="vehicleNote">Demo log started 13 Dec 2026</span>
+    <button type="button" class="secondary" id="editVehicleBtn" style="min-height:36px;padding:6px 12px">Edit vehicle</button>
   </div>
+
+  <section class="card" id="vehicleFormWrap" hidden>
+    <h2>Vehicle details</h2>
+    <p class="hint">Demo details only — a name, starting odometer and fuel type. No rego, VIN, owner or location is stored.</p>
+    <form id="vehicleForm">
+      <div><label for="vehicleNameInput">Vehicle name</label><input id="vehicleNameInput" type="text" maxlength="60" value="Demo Ute"></div>
+      <div><label for="vehicleFuelType">Fuel type</label>
+        <select id="vehicleFuelType"><option>Unleaded 91</option><option>Unleaded 95</option><option>Unleaded 98</option><option>Diesel</option><option>LPG</option><option>Electric</option><option>Other</option></select></div>
+      <div><label for="vehicleOdoStart">Starting odometer (km)</label><input id="vehicleOdoStart" type="number" min="0" step="1" value="12000"></div>
+      <div><label for="vehicleServiceKm">Service every (km)</label><input id="vehicleServiceKm" type="number" min="1000" step="500" value="10000"></div>
+      <div><label for="vehicleServiceMonths">Service every (months)</label><input id="vehicleServiceMonths" type="number" min="1" max="24" step="1" value="12"></div>
+      <div class="full"><button type="submit">Save vehicle details</button>
+      <button type="button" class="secondary" id="cancelVehicleBtn">Cancel</button></div>
+    </form>
+    <p class="msg" id="vehicleMsg" role="status"></p>
+  </section>
 
   <section class="stats" aria-label="Totals">
     <div class="stat"><b id="totalKm">0 km</b><span>Total distance (demo)</span></div>
@@ -82,11 +137,21 @@
     <div class="stat"><b id="avgFuel">—</b><span>Fuel use L / 100 km (demo)</span></div>
     <div class="stat"><b id="totalMaintCost">$0.00</b><span>Total maintenance cost (demo)</span></div>
     <div class="stat"><b id="totalSpend">$0.00</b><span>Total spend: fuel + maintenance (demo)</span></div>
+    <div class="stat"><b id="avgPricePerLitre">—</b><span>Average fuel price (demo)</span></div>
+    <div class="stat"><b id="costPerKm">—</b><span>Fuel cost per km (demo)</span></div>
+    <div class="stat"><b id="currentOdo">—</b><span>Current odometer (demo)</span></div>
+    <div class="stat"><b id="nextService">—</b><span>Next service due (demo)</span><div class="sub" id="nextServiceSub"></div></div>
+  </section>
+
+  <section class="card" aria-label="Service reminder">
+    <h2>Service reminder</h2>
+    <p class="hint">Worked out locally from your last service entry and the service interval above. A reminder only — not a mechanic&rsquo;s advice.</p>
+    <div class="reminder" id="serviceReminder"><b>Checking service due…</b><p></p></div>
   </section>
 
   <div class="grid">
     <section class="card">
-      <h2>Add a trip</h2>
+      <h2 id="tripFormTitle">Add a trip</h2>
       <p class="hint">Demo trip only — use example places, not your real address.</p>
       <form id="tripForm">
         <div><label for="tripDate">Date</label><input id="tripDate" type="date" required></div>
@@ -96,27 +161,32 @@
           </select></div>
         <div><label for="tripFrom">From (demo place)</label><input id="tripFrom" type="text" placeholder="e.g. Demo Depot" maxlength="60" required></div>
         <div><label for="tripTo">To (demo place)</label><input id="tripTo" type="text" placeholder="e.g. Demo Town" maxlength="60" required></div>
-        <div class="full"><label for="tripKm">Distance (km)</label><input id="tripKm" type="number" min="0.1" step="0.1" placeholder="e.g. 42" required></div>
-        <div class="full"><button type="submit">Add trip</button></div>
+        <div><label for="tripKm">Distance (km)</label><input id="tripKm" type="number" min="0.1" max="10000" step="0.1" placeholder="e.g. 42" required></div>
+        <div><label for="tripOdo">Odometer at arrival (km, optional)</label><input id="tripOdo" type="number" min="0" step="1" placeholder="e.g. 12105"></div>
+        <div class="full"><button type="submit" id="tripSubmitBtn">Add trip</button>
+        <button type="button" class="secondary" id="tripCancelEditBtn" hidden>Cancel edit</button></div>
       </form>
       <p class="msg" id="tripMsg" role="status"></p>
     </section>
 
     <section class="card">
-      <h2>Add fuel</h2>
-      <p class="hint">Demo fuel entry only — example litres and cost.</p>
+      <h2 id="fuelFormTitle">Add fuel</h2>
+      <p class="hint">Demo fuel entry only — example litres and cost. Price per litre is worked out for you.</p>
       <form id="fuelForm">
         <div><label for="fuelDate">Date</label><input id="fuelDate" type="date" required></div>
-        <div><label for="fuelLitres">Litres</label><input id="fuelLitres" type="number" min="0.1" step="0.01" placeholder="e.g. 45" required></div>
-        <div class="full"><label for="fuelCost">Cost (AUD $)</label><input id="fuelCost" type="number" min="0" step="0.01" placeholder="e.g. 78.50" required></div>
-        <div class="full"><button type="submit">Add fuel entry</button></div>
+        <div><label for="fuelLitres">Litres</label><input id="fuelLitres" type="number" min="0.1" max="1000" step="0.01" placeholder="e.g. 45" required></div>
+        <div><label for="fuelCost">Cost (AUD $)</label><input id="fuelCost" type="number" min="0" max="10000" step="0.01" placeholder="e.g. 78.50" required></div>
+        <div><label for="fuelOdo">Odometer (km, optional)</label><input id="fuelOdo" type="number" min="0" step="1" placeholder="e.g. 12105"></div>
+        <div class="full"><p class="hint" id="fuelPriceHint" style="margin:0">Price per litre: —</p></div>
+        <div class="full"><button type="submit" id="fuelSubmitBtn">Add fuel entry</button>
+        <button type="button" class="secondary" id="fuelCancelEditBtn" hidden>Cancel edit</button></div>
       </form>
       <p class="msg" id="fuelMsg" role="status"></p>
     </section>
   </div>
 
   <section class="card">
-    <h2>Add maintenance</h2>
+    <h2 id="maintFormTitle">Add maintenance</h2>
     <p class="hint">Demo maintenance entry only — e.g. service, tyres, oil change.</p>
     <form id="maintForm">
       <div><label for="maintDate">Date</label><input id="maintDate" type="date" required></div>
@@ -124,18 +194,44 @@
         <select id="maintType">
           <option>Service</option><option>Oil change</option><option>Tyres</option><option>Brakes</option><option>Repairs</option><option>Other</option>
         </select></div>
-      <div><label for="maintCost">Cost (AUD $)</label><input id="maintCost" type="number" min="0" step="0.01" placeholder="e.g. 120.00" required></div>
+      <div><label for="maintCost">Cost (AUD $)</label><input id="maintCost" type="number" min="0" max="100000" step="0.01" placeholder="e.g. 120.00" required></div>
       <div><label for="maintNote">Note (optional)</label><input id="maintNote" type="text" placeholder="e.g. Demo service" maxlength="80"></div>
-      <div class="full"><button type="submit">Add maintenance entry</button></div>
+      <div class="full"><button type="submit" id="maintSubmitBtn">Add maintenance entry</button>
+      <button type="button" class="secondary" id="maintCancelEditBtn" hidden>Cancel edit</button></div>
     </form>
     <p class="msg" id="maintMsg" role="status"></p>
   </section>
 
+  <section class="card" id="filterCard">
+    <h2>Find entries</h2>
+    <p class="hint">Filters the tables below. Everything stays in this browser.</p>
+    <div class="filters">
+      <div><label for="filterSearch">Search</label><input id="filterSearch" type="search" placeholder="Search places, notes, types…" maxlength="60"></div>
+      <div><label for="filterFrom">From date</label><input id="filterFrom" type="date"></div>
+      <div><label for="filterTo">To date</label><input id="filterTo" type="date"></div>
+      <div><label for="filterPurpose">Purpose / type</label>
+        <select id="filterPurpose"><option value="">All</option><option>Work</option><option>Personal</option><option>Errand</option><option>Other</option><option>Service</option><option>Oil change</option><option>Tyres</option><option>Brakes</option><option>Repairs</option></select></div>
+      <div><button type="button" class="secondary" id="clearFiltersBtn">Clear filters</button></div>
+    </div>
+    <p class="msg" id="filterMsg" role="status"></p>
+  </section>
+
+  <section class="card" aria-label="Monthly summary">
+    <h2>Monthly summary</h2>
+    <p class="hint">Demo totals grouped by month. The bars show km per month — longest bar is the biggest month.</p>
+    <div id="monthlyChart" aria-label="Kilometres per month chart"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Month</th><th class="num">Trips</th><th class="num">Km</th><th class="num">Fuel (L)</th><th class="num">Fuel cost</th><th class="num">Maint. cost</th><th class="num">Total spend</th></tr></thead>
+      <tbody id="monthlyRows"></tbody>
+    </table></div>
+    <p class="empty" id="monthlyEmpty" hidden>No demo entries yet — add one above.</p>
+  </section>
+
   <section class="card">
     <h2>Trips</h2>
-    <p class="hint">Demo trips only. Newest first.</p>
+    <p class="hint">Demo trips only. Newest first. Tap a column heading to sort.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th>From</th><th>To</th><th>Purpose</th><th class="num">Km</th><th></th></tr></thead>
+      <thead><tr><th class="sortable" data-sort="trips:date">Date</th><th class="sortable" data-sort="trips:from">From</th><th>To</th><th>Purpose</th><th class="num sortable" data-sort="trips:km">Km</th><th class="num">Odometer</th><th></th></tr></thead>
       <tbody id="tripRows"></tbody>
     </table></div>
     <p class="empty" id="tripEmpty" hidden>No demo trips yet — add one above.</p>
@@ -143,9 +239,9 @@
 
   <section class="card">
     <h2>Fuel</h2>
-    <p class="hint">Demo fuel entries only. Newest first.</p>
+    <p class="hint">Demo fuel entries only. Newest first. Tap a column heading to sort.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th class="num">Litres</th><th class="num">Cost (AUD)</th><th></th></tr></thead>
+      <thead><tr><th class="sortable" data-sort="fuel:date">Date</th><th class="num sortable" data-sort="fuel:litres">Litres</th><th class="num">$/L</th><th class="num sortable" data-sort="fuel:cost">Cost (AUD)</th><th class="num">Odometer</th><th></th></tr></thead>
       <tbody id="fuelRows"></tbody>
     </table></div>
     <p class="empty" id="fuelEmpty" hidden>No demo fuel entries yet — add one above.</p>
@@ -153,26 +249,38 @@
 
   <section class="card">
     <h2>Maintenance</h2>
-    <p class="hint">Demo maintenance entries only. Newest first.</p>
+    <p class="hint">Demo maintenance entries only. Newest first. Tap a column heading to sort.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th>Type</th><th>Note</th><th class="num">Cost (AUD)</th><th></th></tr></thead>
+      <thead><tr><th class="sortable" data-sort="maint:date">Date</th><th>Type</th><th>Note</th><th class="num sortable" data-sort="maint:cost">Cost (AUD)</th><th></th></tr></thead>
       <tbody id="maintRows"></tbody>
     </table></div>
     <p class="empty" id="maintEmpty" hidden>No demo maintenance entries yet — add one above.</p>
   </section>
 
   <section class="card">
-    <h2>Export &amp; reset</h2>
-    <p class="hint">The CSV contains demo data only. It downloads from this browser; nothing is uploaded anywhere.</p>
+    <h2>Export, import &amp; reset</h2>
+    <p class="hint">Files download from this browser; nothing is uploaded anywhere. CSV import accepts the same columns this app exports.</p>
     <div class="actions">
       <button type="button" id="exportBtn">Download all as CSV (demo data)</button>
+      <button type="button" class="secondary" id="exportTripsBtn">Trips CSV</button>
+      <button type="button" class="secondary" id="exportFuelBtn">Fuel CSV</button>
+      <button type="button" class="secondary" id="exportMaintBtn">Maintenance CSV</button>
+      <button type="button" class="secondary" id="exportJsonBtn">Backup as JSON</button>
+      <button type="button" class="secondary" id="printBtn">Print log</button>
       <button type="button" class="secondary" id="resetBtn">Reset to demo data</button>
       <button type="button" class="danger" id="clearBtn">Clear all demo data</button>
     </div>
+    <div class="actions" style="margin-top:10px">
+      <label for="importCsvFile" style="font-size:13px;font-weight:600">Import CSV file</label>
+      <input id="importCsvFile" type="file" accept=".csv,text/csv" style="min-height:44px">
+      <label for="importJsonFile" style="font-size:13px;font-weight:600">Restore JSON backup</label>
+      <input id="importJsonFile" type="file" accept=".json,application/json" style="min-height:44px">
+    </div>
     <p class="msg" id="exportMsg" role="status"></p>
+    <p class="msg" id="undoMsg" role="status"><button type="button" class="secondary" id="undoBtn" hidden>Undo last delete</button></p>
   </section>
 
-  <section class="card" aria-label="Demo log">
+  <section class="card" aria-label="Demo log" id="demoLogCard">
     <div class="log-head"><h2 style="margin:0">Demo log</h2><button type="button" class="secondary" id="clearLogBtn">Clear demo log</button></div>
     <p class="hint" style="margin:6px 0 8px">Demo log &middot; simulated entries only &mdash; records only this browser&rsquo;s local demo entries, newest first, kept to the latest 8. Nothing is sent anywhere.</p>
     <ul class="demo-log" id="demoLog"></ul>
@@ -180,23 +288,26 @@
 </main>
 
 <footer>
-  Xgo Vehicle Log v1.2 — demo only. Privacy: local-only — entries, totals and log stay in this browser (localStorage); no account, no server, no tracking, no real vehicle, rego or personal location.
+  Xgo Vehicle Log v100.0 — demo only. Privacy: local-only — entries, totals and log stay in this browser (localStorage); no account, no server, no tracking, no real vehicle, rego or personal location. Not tax advice and not a logbook-compliance tool — keep your own proper records for tax purposes.
 </footer>
 
 <script>
 (function () {
   'use strict';
-  var STORAGE_KEY = 'xgoVehicleLogV1';
+  var STORAGE_KEY = 'xgoVehicleLogV100';
+  var LEGACY_KEY = 'xgoVehicleLogV1';
+  var VERSION = '100.0';
 
   var seed = {
+    vehicle: { name: 'Demo Ute', fuelType: 'Unleaded 91', odometerStart: 12000, serviceIntervalKm: 10000, serviceIntervalMonths: 12 },
     trips: [
-      { id: 't1', date: '2026-12-08', from: 'Demo Depot', to: 'Demo Town', purpose: 'Work', km: 42 },
-      { id: 't2', date: '2026-12-10', from: 'Demo Town', to: 'Demo Beach', purpose: 'Personal', km: 28.5 },
-      { id: 't3', date: '2026-12-12', from: 'Demo Beach', to: 'Demo Depot', purpose: 'Errand', km: 35 }
+      { id: 't1', date: '2026-12-08', from: 'Demo Depot', to: 'Demo Town', purpose: 'Work', km: 42, odometer: 12042 },
+      { id: 't2', date: '2026-12-10', from: 'Demo Town', to: 'Demo Beach', purpose: 'Personal', km: 28.5, odometer: 12071 },
+      { id: 't3', date: '2026-12-12', from: 'Demo Beach', to: 'Demo Depot', purpose: 'Errand', km: 35, odometer: 12106 }
     ],
     fuel: [
-      { id: 'f1', date: '2026-12-08', litres: 40, cost: 72.00 },
-      { id: 'f2', date: '2026-12-11', litres: 32.5, cost: 58.40 }
+      { id: 'f1', date: '2026-12-08', litres: 40, cost: 72.00, odometer: 12042 },
+      { id: 'f2', date: '2026-12-11', litres: 32.5, cost: 58.40, odometer: 12090 }
     ],
     maintenance: [
       { id: 'm1', date: '2026-12-05', type: 'Service', note: 'Demo service', cost: 120.00 },
@@ -205,30 +316,44 @@
   };
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-
+  function normalise(data) {
+    var d = clone(data);
+    if (!d.vehicle || typeof d.vehicle !== 'object') d.vehicle = clone(seed.vehicle);
+    d.vehicle.name = String(d.vehicle.name || 'Demo Ute').slice(0, 60);
+    d.vehicle.fuelType = String(d.vehicle.fuelType || 'Unleaded 91');
+    d.vehicle.odometerStart = Number(d.vehicle.odometerStart) || 0;
+    d.vehicle.serviceIntervalKm = Number(d.vehicle.serviceIntervalKm) || 10000;
+    d.vehicle.serviceIntervalMonths = Number(d.vehicle.serviceIntervalMonths) || 12;
+    ['trips', 'fuel', 'maintenance'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+    return d;
+  }
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return clone(seed);
-      var data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.trips) || !Array.isArray(data.fuel) || !Array.isArray(data.maintenance)) return clone(seed);
-      return data;
-    } catch (e) { return clone(seed); }
+      if (raw) { var data = JSON.parse(raw); if (data && Array.isArray(data.trips)) return normalise(data); }
+      var legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) { var old = JSON.parse(legacy); if (old && Array.isArray(old.trips)) { var migrated = normalise({ vehicle: clone(seed.vehicle), trips: old.trips, fuel: old.fuel, maintenance: old.maintenance }); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch (e) {} return migrated; } }
+    } catch (e) { /* blocked/corrupt storage: fall through to seed, in-memory only */ }
+    return clone(seed);
   }
 
   var state = load();
   var uidCounter = 0;
   function newId(prefix) { uidCounter += 1; return prefix + Date.now().toString(36) + uidCounter; }
 
-  /* Perf v1.2: cache every DOM ref once; totals/tables re-render only the
-     part that changed; localStorage writes are debounced. */
   var els = {};
   ['totalKm','totalTrips','totalFuelCost','totalLitres','avgFuel','totalMaintCost','totalSpend',
+   'avgPricePerLitre','costPerKm','currentOdo','nextService','nextServiceSub',
    'tripRows','tripEmpty','fuelRows','fuelEmpty','maintRows','maintEmpty','demoLog',
-   'tripMsg','fuelMsg','maintMsg','exportMsg','tripDate','fuelDate','maintDate',
-   'tripPurpose','tripFrom','tripTo','tripKm','fuelLitres','fuelCost',
-   'maintType','maintNote','maintCost'].forEach(function(id){ els[id]=document.getElementById(id); });
-  var saveTimer = null; /* retained for API compat; saves stay synchronous (see save) */
+   'tripMsg','fuelMsg','maintMsg','exportMsg','undoMsg','filterMsg','vehicleMsg',
+   'tripDate','fuelDate','maintDate','tripPurpose','tripFrom','tripTo','tripKm','tripOdo',
+   'fuelLitres','fuelCost','fuelOdo','fuelPriceHint','maintType','maintNote','maintCost',
+   'vehicleName','vehicleMeta','vehicleNote','vehicleFormWrap','vehicleNameInput','vehicleFuelType',
+   'vehicleOdoStart','vehicleServiceKm','vehicleServiceMonths',
+   'filterSearch','filterFrom','filterTo','filterPurpose',
+   'monthlyRows','monthlyEmpty','monthlyChart','serviceReminder',
+   'tripFormTitle','fuelFormTitle','maintFormTitle','tripSubmitBtn','fuelSubmitBtn','maintSubmitBtn',
+   'tripCancelEditBtn','fuelCancelEditBtn','maintCancelEditBtn','undoBtn'].forEach(function(id){ els[id]=document.getElementById(id); });
   function setText(el,txt){ if(el && el.textContent!==txt) el.textContent=txt; }
 
   function logDemo(msg){
@@ -243,8 +368,6 @@
   function saveNow() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in-memory only */ }
   }
-  /* NOTE: save stays synchronous on purpose — one submit writes one tiny
-     JSON blob, so debouncing would only delay persistence for no gain. */
   function save() { saveNow(); }
 
   function aud(n) { return '$' + Number(n).toFixed(2); }
@@ -255,21 +378,113 @@
     var s = String(v == null ? '' : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function isFutureDate(dateStr) { return dateStr && dateStr > todayStr(); }
+  function maxOdometer() {
+    var max = Number(state.vehicle.odometerStart) || 0;
+    state.trips.forEach(function (t) { if (Number(t.odometer) > max) max = Number(t.odometer); });
+    state.fuel.forEach(function (f) { if (Number(f.odometer) > max) max = Number(f.odometer); });
+    return max;
+  }
 
   function getTotals() {
     var km = state.trips.reduce(function (a, t) { return a + Number(t.km || 0); }, 0);
     var litres = state.fuel.reduce(function (a, f) { return a + Number(f.litres || 0); }, 0);
     var fuelCost = state.fuel.reduce(function (a, f) { return a + Number(f.cost || 0); }, 0);
     var maintCost = state.maintenance.reduce(function (a, m) { return a + Number(m.cost || 0); }, 0);
+    var reminder = getServiceReminder();
     return {
       km: km, trips: state.trips.length, litres: litres, fuelCost: fuelCost,
       maintCost: maintCost, totalSpend: fuelCost + maintCost,
-      avgFuel: km > 0 && litres > 0 ? (litres / km) * 100 : null
+      avgFuel: km > 0 && litres > 0 ? (litres / km) * 100 : null,
+      avgPricePerLitre: litres > 0 ? fuelCost / litres : null,
+      costPerKm: km > 0 ? fuelCost / km : null,
+      currentOdometer: maxOdometer(),
+      nextService: reminder
     };
+  }
+  function getFuelStats() {
+    var entries = state.fuel.map(function (f) {
+      return { date: f.date, litres: Number(f.litres), cost: Number(f.cost), pricePerLitre: Number(f.litres) > 0 ? Number(f.cost) / Number(f.litres) : null };
+    }).filter(function (e) { return e.pricePerLitre != null; });
+    if (!entries.length) return { count: 0, avg: null, cheapest: null, dearest: null };
+    var prices = entries.map(function (e) { return e.pricePerLitre; });
+    return { count: entries.length, avg: prices.reduce(function (a, b) { return a + b; }, 0) / prices.length,
+      cheapest: Math.min.apply(null, prices), dearest: Math.max.apply(null, prices) };
+  }
+  function lastService() {
+    var services = state.maintenance.filter(function (m) { return m.type === 'Service'; });
+    if (!services.length) return null;
+    return services.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
+  }
+  function addMonths(dateStr, months) {
+    var parts = dateStr.split('-').map(Number);
+    var d = new Date(parts[0], parts[1] - 1 + months, parts[2]);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function getServiceReminder() {
+    var svc = lastService();
+    var intervalKm = Number(state.vehicle.serviceIntervalKm) || 10000;
+    var intervalMonths = Number(state.vehicle.serviceIntervalMonths) || 12;
+    if (!svc) return { status: 'unknown', message: 'No service recorded yet — add a Service entry to start the reminder.', dueDate: null, kmRemaining: intervalKm, kmSinceService: 0 };
+    var dueDate = addMonths(svc.date, intervalMonths);
+    var kmSince = state.trips.filter(function (t) { return t.date > svc.date; }).reduce(function (a, t) { return a + Number(t.km || 0); }, 0);
+    var kmRemaining = intervalKm - kmSince;
+    var overdue = dueDate < todayStr() || kmRemaining <= 0;
+    var soon = !overdue && (dueDate <= addMonths(todayStr(), 1) || kmRemaining <= 1000);
+    return { status: overdue ? 'overdue' : (soon ? 'due-soon' : 'ok'),
+      lastServiceDate: svc.date, dueDate: dueDate, kmSinceService: kmSince, kmRemaining: kmRemaining,
+      message: overdue ? 'Service overdue — last service ' + svc.date + ', due ' + dueDate + '.'
+        : 'Next service due ' + dueDate + ' (' + Math.max(0, Math.round(kmRemaining)).toLocaleString('en-AU') + ' km to go at the ' + intervalKm.toLocaleString('en-AU') + ' km interval).' };
+  }
+  function getMonthlySummary() {
+    var months = {};
+    function bucket(dateStr) { var m = String(dateStr || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return null; if (!months[m]) months[m] = { month: m, trips: 0, km: 0, litres: 0, fuelCost: 0, maintCost: 0 }; return months[m]; }
+    state.trips.forEach(function (t) { var b = bucket(t.date); if (b) { b.trips += 1; b.km += Number(t.km || 0); } });
+    state.fuel.forEach(function (f) { var b = bucket(f.date); if (b) { b.litres += Number(f.litres || 0); b.fuelCost += Number(f.cost || 0); } });
+    state.maintenance.forEach(function (m) { var b = bucket(m.date); if (b) { b.maintCost += Number(m.cost || 0); } });
+    return Object.keys(months).sort().map(function (k) { var b = months[k]; b.totalSpend = b.fuelCost + b.maintCost; return b; });
   }
 
   function sortByDateDesc(list) {
     return list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  }
+  var filterState = { search: '', from: '', to: '', purpose: '' };
+  var sortState = { trips: { key: 'date', dir: -1 }, fuel: { key: 'date', dir: -1 }, maint: { key: 'date', dir: -1 } };
+  function matchesFilter(x, haystack) {
+    if (filterState.from && x.date < filterState.from) return false;
+    if (filterState.to && x.date > filterState.to) return false;
+    if (filterState.search) {
+      var q = filterState.search.toLowerCase();
+      if (String(haystack).toLowerCase().indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function applySort(list, kind) {
+    var s = sortState[kind];
+    return list.slice().sort(function (a, b) {
+      var av = a[s.key], bv = b[s.key];
+      var cmp = (typeof av === 'number' && typeof bv === 'number') ? av - bv : String(av == null ? '' : av).localeCompare(String(bv == null ? '' : bv));
+      return cmp * s.dir;
+    });
+  }
+  function filteredTrips() {
+    return applySort(state.trips.filter(function (x) {
+      if (filterState.purpose && x.purpose !== filterState.purpose) return false;
+      return matchesFilter(x, x.from + ' ' + x.to + ' ' + x.purpose);
+    }), 'trips');
+  }
+  function filteredFuel() {
+    return applySort(state.fuel.filter(function (x) { return matchesFilter(x, 'fuel'); }), 'fuel');
+  }
+  function filteredMaint() {
+    return applySort(state.maintenance.filter(function (x) {
+      if (filterState.purpose && ['Service','Oil change','Tyres','Brakes','Repairs','Other'].indexOf(filterState.purpose) !== -1 && x.type !== filterState.purpose) return false;
+      return matchesFilter(x, x.type + ' ' + (x.note || ''));
+    }), 'maint');
   }
 
   function renderTotals(t) {
@@ -281,46 +496,73 @@
     setText(els.avgFuel, t.avgFuel == null ? '—' : t.avgFuel.toFixed(1) + ' L/100km');
     setText(els.totalMaintCost, aud(t.maintCost));
     setText(els.totalSpend, aud(t.totalSpend));
+    setText(els.avgPricePerLitre, t.avgPricePerLitre == null ? '—' : '$' + t.avgPricePerLitre.toFixed(2) + ' / L');
+    setText(els.costPerKm, t.costPerKm == null ? '—' : '$' + t.costPerKm.toFixed(2) + ' / km');
+    setText(els.currentOdo, t.currentOdometer ? t.currentOdometer.toLocaleString('en-AU') + ' km' : '—');
+    var r = t.nextService;
+    setText(els.nextService, r.dueDate || '—');
+    setText(els.nextServiceSub, r.status === 'unknown' ? 'No service recorded yet' : (r.status === 'overdue' ? 'Overdue' : Math.max(0, Math.round(r.kmRemaining)).toLocaleString('en-AU') + ' km to go'));
+    setText(els.vehicleName, state.vehicle.name);
+    setText(els.vehicleMeta, state.vehicle.fuelType + ' · Demo vehicle — no real rego, no real owner, no real location.');
+    var rem = els.serviceReminder;
+    if (rem) {
+      rem.className = 'reminder' + (r.status === 'overdue' ? ' overdue' : r.status === 'due-soon' ? ' due-soon' : '');
+      rem.innerHTML = '<b>' + escHtml(r.status === 'overdue' ? 'Service overdue' : r.status === 'due-soon' ? 'Service due soon' : r.status === 'unknown' ? 'No service recorded yet' : 'Service on track') + '</b><p>' + escHtml(r.message) + '</p>';
+    }
     return t;
   }
+  function rowButtons(kind, id) {
+    return '<td><button type="button" class="edit" data-kind="' + kind + '" data-id="' + escHtml(id) + '">Edit</button>' +
+      '<button type="button" class="del" data-kind="' + kind + '" data-id="' + escHtml(id) + '">Delete</button></td>';
+  }
   function renderTrips() {
-    els.tripRows.innerHTML = sortByDateDesc(state.trips).map(function (x) {
-      return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.from) + '</td><td>' + escHtml(x.to) + '</td><td>' + escHtml(x.purpose) + '</td><td class="num">' + Number(x.km).toFixed(1) + '</td><td><button type="button" class="del" data-kind="trips" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
+    var list = filteredTrips();
+    els.tripRows.innerHTML = list.map(function (x) {
+      return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.from) + '</td><td>' + escHtml(x.to) + '</td><td>' + escHtml(x.purpose) + '</td><td class="num">' + Number(x.km).toFixed(1) + '</td><td class="num">' + (x.odometer ? Number(x.odometer).toLocaleString('en-AU') : '—') + '</td>' + rowButtons('trips', x.id) + '</tr>';
     }).join('');
-    els.tripEmpty.hidden = state.trips.length > 0;
+    els.tripEmpty.hidden = list.length > 0;
+    if (els.filterMsg) els.filterMsg.textContent = (filterState.search || filterState.from || filterState.to || filterState.purpose) ? list.length + ' trip(s) match the current filter.' : '';
   }
   function renderFuel() {
-    els.fuelRows.innerHTML = sortByDateDesc(state.fuel).map(function (x) {
-      return '<tr><td>' + escHtml(x.date) + '</td><td class="num">' + Number(x.litres).toFixed(2) + '</td><td class="num">' + aud(x.cost) + '</td><td><button type="button" class="del" data-kind="fuel" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
+    var list = filteredFuel();
+    els.fuelRows.innerHTML = list.map(function (x) {
+      var ppl = Number(x.litres) > 0 ? '$' + (Number(x.cost) / Number(x.litres)).toFixed(2) : '—';
+      return '<tr><td>' + escHtml(x.date) + '</td><td class="num">' + Number(x.litres).toFixed(2) + '</td><td class="num">' + ppl + '</td><td class="num">' + aud(x.cost) + '</td><td class="num">' + (x.odometer ? Number(x.odometer).toLocaleString('en-AU') : '—') + '</td>' + rowButtons('fuel', x.id) + '</tr>';
     }).join('');
-    els.fuelEmpty.hidden = state.fuel.length > 0;
+    els.fuelEmpty.hidden = list.length > 0;
   }
   function renderMaint() {
-    els.maintRows.innerHTML = sortByDateDesc(state.maintenance).map(function (x) {
-      return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.type) + '</td><td>' + escHtml(x.note || '') + '</td><td class="num">' + aud(x.cost) + '</td><td><button type="button" class="del" data-kind="maintenance" data-id="' + escHtml(x.id) + '">Delete</button></td></tr>';
+    var list = filteredMaint();
+    els.maintRows.innerHTML = list.map(function (x) {
+      return '<tr><td>' + escHtml(x.date) + '</td><td>' + escHtml(x.type) + '</td><td>' + escHtml(x.note || '') + '</td><td class="num">' + aud(x.cost) + '</td>' + rowButtons('maintenance', x.id) + '</tr>';
     }).join('');
-    els.maintEmpty.hidden = state.maintenance.length > 0;
+    els.maintEmpty.hidden = list.length > 0;
   }
-  function render() { renderTotals(); renderTrips(); renderFuel(); renderMaint(); }
-  /* Single add/delete only re-renders its own table + the totals. */
+  function renderMonthly() {
+    var months = getMonthlySummary();
+    els.monthlyRows.innerHTML = months.map(function (m) {
+      return '<tr><td>' + escHtml(m.month) + '</td><td class="num">' + m.trips + '</td><td class="num">' + m.km.toFixed(1) + '</td><td class="num">' + m.litres.toFixed(1) + '</td><td class="num">' + aud(m.fuelCost) + '</td><td class="num">' + aud(m.maintCost) + '</td><td class="num">' + aud(m.totalSpend) + '</td></tr>';
+    }).join('');
+    els.monthlyEmpty.hidden = months.length > 0;
+    var maxKm = months.reduce(function (a, m) { return Math.max(a, m.km); }, 0);
+    els.monthlyChart.innerHTML = months.map(function (m) {
+      var pct = maxKm > 0 ? Math.max(2, Math.round((m.km / maxKm) * 100)) : 0;
+      return '<div class="chart-row"><span>' + escHtml(m.month) + '</span><div class="chart-bar" style="width:' + pct + '%"></div><span>' + m.km.toFixed(1) + ' km</span></div>';
+    }).join('');
+  }
+  function render() { renderTotals(); renderTrips(); renderFuel(); renderMaint(); renderMonthly(); }
   function renderAfter(kind) {
     renderTotals();
-    if (kind === 'trips') renderTrips();
-    else if (kind === 'fuel') renderFuel();
-    else if (kind === 'maintenance') renderMaint();
-    else renderTrips(), renderFuel(), renderMaint();
+    if (kind === 'trips') { renderTrips(); renderMonthly(); }
+    else if (kind === 'fuel') { renderFuel(); renderMonthly(); }
+    else if (kind === 'maintenance') { renderMaint(); renderMonthly(); }
+    else renderTrips(), renderFuel(), renderMaint(), renderMonthly();
   }
-
   function setMsg(id, text, ok) {
     var el = els[id];
+    if (!el) return;
     el.textContent = text;
     el.className = 'msg ' + (ok ? 'ok' : 'err');
-  }
-
-  /* Local date (Brisbane), not UTC — toISOString() can be a day out here. */
-  function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function setDefaultDates() {
     var today = todayStr();
@@ -329,6 +571,50 @@
       if (el && !el.value) el.value = today;
     });
   }
+  function validDate(dateStr) { return /^\d{4}-\d{2}-\d{2}$/.test(dateStr || '') && !isNaN(Date.parse(dateStr)); }
+  function checkOdo(odo, msgId) {
+    if (odo === '' || odo == null) return null;
+    var n = Number(odo);
+    if (isNaN(n) || n < 0) { setMsg(msgId, 'Odometer must be 0 or more, if entered.', false); return false; }
+    if (n < maxOdometer() && n < (Number(state.vehicle.odometerStart) || 0)) { setMsg(msgId, 'Odometer looks lower than the starting odometer — please check it.', false); return false; }
+    return n;
+  }
+  function duplicateTrip(from, to, date, km, excludeId) {
+    return state.trips.some(function (t) { return t.id !== excludeId && t.date === date && t.from === from && t.to === to && Number(t.km) === Number(km); });
+  }
+
+  var editing = { trips: null, fuel: null, maintenance: null };
+  function startEdit(kind, id) {
+    var item = state[kind].find(function (x) { return x.id === id; });
+    if (!item) return;
+    editing[kind] = id;
+    if (kind === 'trips') {
+      els.tripDate.value = item.date; els.tripFrom.value = item.from; els.tripTo.value = item.to;
+      els.tripPurpose.value = item.purpose; els.tripKm.value = item.km; els.tripOdo.value = item.odometer || '';
+      setText(els.tripFormTitle, 'Edit trip'); els.tripSubmitBtn.textContent = 'Save trip changes'; els.tripCancelEditBtn.hidden = false;
+      var _tf=document.getElementById('tripForm'); if(_tf.scrollIntoView) _tf.scrollIntoView();
+    } else if (kind === 'fuel') {
+      els.fuelDate.value = item.date; els.fuelLitres.value = item.litres; els.fuelCost.value = item.cost; els.fuelOdo.value = item.odometer || '';
+      updateFuelHint();
+      setText(els.fuelFormTitle, 'Edit fuel entry'); els.fuelSubmitBtn.textContent = 'Save fuel changes'; els.fuelCancelEditBtn.hidden = false;
+      var _ff=document.getElementById('fuelForm'); if(_ff.scrollIntoView) _ff.scrollIntoView();
+    } else {
+      els.maintDate.value = item.date; els.maintType.value = item.type; els.maintNote.value = item.note || ''; els.maintCost.value = item.cost;
+      setText(els.maintFormTitle, 'Edit maintenance entry'); els.maintSubmitBtn.textContent = 'Save maintenance changes'; els.maintCancelEditBtn.hidden = false;
+      var _mf=document.getElementById('maintForm'); if(_mf.scrollIntoView) _mf.scrollIntoView();
+    }
+  }
+  function cancelEdit(kind) {
+    editing[kind] = null;
+    if (kind === 'trips') { document.getElementById('tripForm').reset(); setText(els.tripFormTitle, 'Add a trip'); els.tripSubmitBtn.textContent = 'Add trip'; els.tripCancelEditBtn.hidden = true; }
+    if (kind === 'fuel') { document.getElementById('fuelForm').reset(); setText(els.fuelFormTitle, 'Add fuel'); els.fuelSubmitBtn.textContent = 'Add fuel entry'; els.fuelCancelEditBtn.hidden = true; updateFuelHint(); }
+    if (kind === 'maintenance') { document.getElementById('maintForm').reset(); setText(els.maintFormTitle, 'Add maintenance'); els.maintSubmitBtn.textContent = 'Add maintenance entry'; els.maintCancelEditBtn.hidden = true; }
+    setDefaultDates();
+  }
+  function updateFuelHint() {
+    var litres = parseFloat(els.fuelLitres.value), cost = parseFloat(els.fuelCost.value);
+    setText(els.fuelPriceHint, (litres > 0 && !isNaN(cost) && cost >= 0) ? 'Price per litre: $' + (cost / litres).toFixed(2) + ' / L' : 'Price per litre: —');
+  }
 
   document.getElementById('tripForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -336,62 +622,170 @@
     var date = els.tripDate.value;
     var from = els.tripFrom.value.trim();
     var to = els.tripTo.value.trim();
-    if (!date || !from || !to || !(km > 0)) { setMsg('tripMsg', 'Please fill in a date, from, to and a distance over 0 km.', false); return; }
-    state.trips.push({ id: newId('t'), date: date, from: from, to: to, purpose: els.tripPurpose.value, km: km });
-    save(); renderAfter('trips'); e.target.reset(); setDefaultDates();
-    setMsg('tripMsg', 'Demo trip added.', true); logDemo('Demo trip added: '+from+' to '+to+', '+km+' km.');
+    if (!validDate(date) || !from || !to || !(km > 0) || km > 10000) { setMsg('tripMsg', 'Please fill in a valid date, from, to and a distance over 0 km (max 10,000 km).', false); return; }
+    if (isFutureDate(date)) { setMsg('tripMsg', 'That date is in the future — please use today or an earlier date.', false); return; }
+    var odo = checkOdo(els.tripOdo.value, 'tripMsg'); if (odo === false) return;
+    if (duplicateTrip(from, to, date, km, editing.trips)) { setMsg('tripMsg', 'That trip looks like a duplicate of one already logged — check it before adding again.', false); return; }
+    if (editing.trips) {
+      var item = state.trips.find(function (x) { return x.id === editing.trips; });
+      if (item) { item.date = date; item.from = from; item.to = to; item.purpose = els.tripPurpose.value; item.km = km; item.odometer = odo; }
+      var editedId = editing.trips; cancelEdit('trips');
+      save(); renderAfter('trips'); setMsg('tripMsg', 'Demo trip updated.', true); logDemo('Demo trip updated: ' + from + ' to ' + to + ', ' + km + ' km.');
+    } else {
+      state.trips.push({ id: newId('t'), date: date, from: from, to: to, purpose: els.tripPurpose.value, km: km, odometer: odo });
+      save(); renderAfter('trips'); e.target.reset(); setDefaultDates();
+      setMsg('tripMsg', 'Demo trip added.', true); logDemo('Demo trip added: ' + from + ' to ' + to + ', ' + km + ' km.');
+    }
   });
-
   document.getElementById('fuelForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var litres = parseFloat(els.fuelLitres.value);
     var cost = parseFloat(els.fuelCost.value);
     var date = els.fuelDate.value;
-    if (!date || !(litres > 0) || isNaN(cost) || cost < 0) { setMsg('fuelMsg', 'Please fill in a date, litres over 0 and a cost of $0 or more.', false); return; }
-    state.fuel.push({ id: newId('f'), date: date, litres: litres, cost: cost });
-    save(); renderAfter('fuel'); e.target.reset(); setDefaultDates();
-    setMsg('fuelMsg', 'Demo fuel entry added.', true); logDemo('Demo fuel added: '+litres+' L, $'+cost.toFixed(2)+'.');
+    if (!validDate(date) || !(litres > 0) || litres > 1000 || isNaN(cost) || cost < 0 || cost > 10000) { setMsg('fuelMsg', 'Please fill in a valid date, litres over 0 (max 1,000) and a cost of $0 or more.', false); return; }
+    if (isFutureDate(date)) { setMsg('fuelMsg', 'That date is in the future — please use today or an earlier date.', false); return; }
+    var odo = checkOdo(els.fuelOdo.value, 'fuelMsg'); if (odo === false) return;
+    if (editing.fuel) {
+      var item = state.fuel.find(function (x) { return x.id === editing.fuel; });
+      if (item) { item.date = date; item.litres = litres; item.cost = cost; item.odometer = odo; }
+      cancelEdit('fuel');
+      save(); renderAfter('fuel'); setMsg('fuelMsg', 'Demo fuel entry updated.', true); logDemo('Demo fuel updated: ' + litres + ' L, $' + cost.toFixed(2) + '.');
+    } else {
+      state.fuel.push({ id: newId('f'), date: date, litres: litres, cost: cost, odometer: odo });
+      save(); renderAfter('fuel'); e.target.reset(); setDefaultDates(); updateFuelHint();
+      setMsg('fuelMsg', 'Demo fuel entry added.', true); logDemo('Demo fuel added: ' + litres + ' L, $' + cost.toFixed(2) + '.');
+    }
   });
-
   document.getElementById('maintForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var cost = parseFloat(els.maintCost.value);
     var date = els.maintDate.value;
-    if (!date || isNaN(cost) || cost < 0) { setMsg('maintMsg', 'Please fill in a date and a cost of $0 or more.', false); return; }
+    if (!validDate(date) || isNaN(cost) || cost < 0 || cost > 100000) { setMsg('maintMsg', 'Please fill in a valid date and a cost of $0 or more.', false); return; }
+    if (isFutureDate(date)) { setMsg('maintMsg', 'That date is in the future — please use today or an earlier date.', false); return; }
     var mType = els.maintType.value;
-    state.maintenance.push({ id: newId('m'), date: date, type: mType, note: els.maintNote.value.trim(), cost: cost });
-    save(); renderAfter('maintenance'); e.target.reset(); setDefaultDates();
-    setMsg('maintMsg', 'Demo maintenance entry added.', true); logDemo('Demo maintenance added: '+mType+', $'+cost.toFixed(2)+'.');
+    if (editing.maintenance) {
+      var item = state.maintenance.find(function (x) { return x.id === editing.maintenance; });
+      if (item) { item.date = date; item.type = mType; item.note = els.maintNote.value.trim(); item.cost = cost; }
+      cancelEdit('maintenance');
+      save(); renderAfter('maintenance'); setMsg('maintMsg', 'Demo maintenance entry updated.', true); logDemo('Demo maintenance updated: ' + mType + ', $' + cost.toFixed(2) + '.');
+    } else {
+      state.maintenance.push({ id: newId('m'), date: date, type: mType, note: els.maintNote.value.trim(), cost: cost });
+      save(); renderAfter('maintenance'); e.target.reset(); setDefaultDates();
+      setMsg('maintMsg', 'Demo maintenance entry added.', true); logDemo('Demo maintenance added: ' + mType + ', $' + cost.toFixed(2) + '.');
+    }
+  });
+  ['tripCancelEditBtn', 'fuelCancelEditBtn', 'maintCancelEditBtn'].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', function () {
+      cancelEdit(id === 'tripCancelEditBtn' ? 'trips' : id === 'fuelCancelEditBtn' ? 'fuel' : 'maintenance');
+    });
+  });
+  ['fuelLitres', 'fuelCost'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateFuelHint);
   });
 
+  var lastDeleted = null;
   document.querySelector('main').addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('.del') : null;
+    var btn = e.target.closest ? e.target.closest('.del,.edit') : null;
     if (!btn) return;
     var kind = btn.getAttribute('data-kind');
     var id = btn.getAttribute('data-id');
-    state[kind] = state[kind].filter(function (x) { return x.id !== id; });
-    save(); renderAfter(kind); logDemo('Demo entry deleted ('+kind+').');
+    if (btn.classList.contains('edit')) { startEdit(kind, id); return; }
+    var idx = state[kind].findIndex(function (x) { return x.id === id; });
+    if (idx === -1) return;
+    lastDeleted = { kind: kind, entry: clone(state[kind][idx]), index: idx };
+    state[kind].splice(idx, 1);
+    if (els.undoBtn) els.undoBtn.hidden = false;
+    save(); renderAfter(kind); logDemo('Demo entry deleted (' + kind + '). Undo is available.');
+  });
+  if (els.undoBtn) els.undoBtn.addEventListener('click', function () {
+    if (!lastDeleted) return;
+    state[lastDeleted.kind].splice(Math.min(lastDeleted.index, state[lastDeleted.kind].length), 0, lastDeleted.entry);
+    var kind = lastDeleted.kind; lastDeleted = null; els.undoBtn.hidden = true;
+    save(); renderAfter(kind); logDemo('Demo delete undone (' + kind + ').');
   });
 
+  document.querySelectorAll('th.sortable').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var parts = th.getAttribute('data-sort').split(':');
+      var kind = parts[0], key = parts[1];
+      var s = sortState[kind];
+      if (s.key === key) s.dir = -s.dir; else { s.key = key; s.dir = key === 'date' ? -1 : 1; }
+      renderAfter(kind === 'maint' ? 'maintenance' : kind);
+    });
+  });
+  function readFilters() {
+    filterState.search = els.filterSearch.value.trim();
+    filterState.from = els.filterFrom.value;
+    filterState.to = els.filterTo.value;
+    filterState.purpose = els.filterPurpose.value;
+    renderTrips(); renderFuel(); renderMaint();
+  }
+  ['filterSearch', 'filterFrom', 'filterTo', 'filterPurpose'].forEach(function (id) {
+    var el = els[id] || document.getElementById(id);
+    if (el) el.addEventListener('input', readFilters);
+    if (el) el.addEventListener('change', readFilters);
+  });
+  document.getElementById('clearFiltersBtn').addEventListener('click', function () {
+    filterState = { search: '', from: '', to: '', purpose: '' };
+    els.filterSearch.value = ''; els.filterFrom.value = ''; els.filterTo.value = ''; els.filterPurpose.value = '';
+    renderTrips(); renderFuel(); renderMaint();
+    setMsg('filterMsg', 'Filters cleared.', true);
+  });
+
+  document.getElementById('editVehicleBtn').addEventListener('click', function () {
+    els.vehicleNameInput.value = state.vehicle.name;
+    els.vehicleFuelType.value = state.vehicle.fuelType;
+    els.vehicleOdoStart.value = state.vehicle.odometerStart;
+    els.vehicleServiceKm.value = state.vehicle.serviceIntervalKm;
+    els.vehicleServiceMonths.value = state.vehicle.serviceIntervalMonths;
+    els.vehicleFormWrap.hidden = false;
+  });
+  document.getElementById('cancelVehicleBtn').addEventListener('click', function () { els.vehicleFormWrap.hidden = true; });
+  document.getElementById('vehicleForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = els.vehicleNameInput.value.trim();
+    var odoStart = Number(els.vehicleOdoStart.value);
+    var svcKm = Number(els.vehicleServiceKm.value);
+    var svcMonths = Number(els.vehicleServiceMonths.value);
+    if (!name) { setMsg('vehicleMsg', 'Please give the vehicle a name.', false); return; }
+    if (isNaN(odoStart) || odoStart < 0 || isNaN(svcKm) || svcKm < 1000 || isNaN(svcMonths) || svcMonths < 1 || svcMonths > 24) {
+      setMsg('vehicleMsg', 'Check the numbers: odometer 0 or more, service every 1,000 km or more, every 1–24 months.', false); return;
+    }
+    state.vehicle = { name: name, fuelType: els.vehicleFuelType.value, odometerStart: odoStart, serviceIntervalKm: svcKm, serviceIntervalMonths: svcMonths };
+    save(); render(); els.vehicleFormWrap.hidden = true;
+    setMsg('vehicleMsg', 'Vehicle details saved (demo, local only).', true); logDemo('Vehicle details updated: ' + name + '.');
+  });
+
+  function buildCsvSection(kind) {
+    var lines = [];
+    if (kind === 'trips') {
+      lines.push('Date,From,To,Purpose,Km,Odometer');
+      filteredTrips().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).forEach(function (x) {
+        lines.push([x.date, x.from, x.to, x.purpose, Number(x.km).toFixed(1), x.odometer || ''].map(escCsv).join(','));
+      });
+    } else if (kind === 'fuel') {
+      lines.push('Date,Litres,Cost AUD,Price per litre AUD,Odometer');
+      sortByDateDesc(state.fuel).forEach(function (x) {
+        lines.push([x.date, Number(x.litres).toFixed(2), Number(x.cost).toFixed(2), (Number(x.litres) > 0 ? (Number(x.cost) / Number(x.litres)).toFixed(2) : ''), x.odometer || ''].map(escCsv).join(','));
+      });
+    } else {
+      lines.push('Date,Type,Note,Cost AUD');
+      sortByDateDesc(state.maintenance).forEach(function (x) {
+        lines.push([x.date, x.type, x.note || '', Number(x.cost).toFixed(2)].map(escCsv).join(','));
+      });
+    }
+    return lines.join('\n');
+  }
   function buildCsv() {
-    /* Sort each list once and reuse it (was sorted again per table render). */
-    var trips = sortByDateDesc(state.trips), fuel = sortByDateDesc(state.fuel), maint = sortByDateDesc(state.maintenance);
-    var lines = ['Xgo Vehicle Log — demo data only', 'Vehicle,Demo Ute', ''];
+    var lines = ['Xgo Vehicle Log — demo data only', 'Vehicle,' + state.vehicle.name, 'Fuel type,' + state.vehicle.fuelType, ''];
     lines.push('Trips (demo)');
-    lines.push('Date,From,To,Purpose,Km');
-    trips.forEach(function (x) {
-      lines.push([x.date, x.from, x.to, x.purpose, Number(x.km).toFixed(1)].map(escCsv).join(','));
-    });
+    lines.push(buildCsvSection('trips'));
     lines.push('', 'Fuel (demo)');
-    lines.push('Date,Litres,Cost AUD');
-    fuel.forEach(function (x) {
-      lines.push([x.date, Number(x.litres).toFixed(2), Number(x.cost).toFixed(2)].map(escCsv).join(','));
-    });
+    lines.push(buildCsvSection('fuel'));
     lines.push('', 'Maintenance (demo)');
-    lines.push('Date,Type,Note,Cost AUD');
-    maint.forEach(function (x) {
-      lines.push([x.date, x.type, x.note || '', Number(x.cost).toFixed(2)].map(escCsv).join(','));
-    });
+    lines.push(buildCsvSection('maintenance'));
     var t = getTotals();
     lines.push('', 'Totals (demo)');
     lines.push('Total km,' + t.km.toFixed(1));
@@ -399,40 +793,132 @@
     lines.push('Total fuel cost AUD,' + t.fuelCost.toFixed(2));
     lines.push('Total maintenance cost AUD,' + t.maintCost.toFixed(2));
     lines.push('Total spend AUD,' + t.totalSpend.toFixed(2));
+    lines.push('Average fuel price AUD per litre,' + (t.avgPricePerLitre == null ? '' : t.avgPricePerLitre.toFixed(2)));
+    lines.push('Fuel cost AUD per km,' + (t.costPerKm == null ? '' : t.costPerKm.toFixed(2)));
+    lines.push('Current odometer km,' + t.currentOdometer);
     return lines.join('\n');
+  }
+  function parseCsvLine(line) {
+    var out = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (inQ) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += c; }
+      else if (c === '"') inQ = true;
+      else if (c === ',') { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function importCsvText(text) {
+    var added = { trips: 0, fuel: 0, maintenance: 0 }, skipped = 0;
+    var mode = null;
+    String(text || '').split(/\r?\n/).forEach(function (rawLine) {
+      var line = rawLine.trim(); if (!line) return;
+      var cells = parseCsvLine(line).map(function (c) { return c.trim(); });
+      var head = cells.join(',').toLowerCase();
+      if (head.indexOf('date,from,to,purpose,km') === 0) { mode = 'trips'; return; }
+      if (head.indexOf('date,litres,cost aud') === 0) { mode = 'fuel'; return; }
+      if (head.indexOf('date,type,note,cost aud') === 0) { mode = 'maintenance'; return; }
+      if (/^date,/.test(head) || /^trips/.test(head) || /^fuel/.test(head) || /^maintenance/.test(head) || /^xgo vehicle/.test(head) || /^vehicle,/.test(head) || /^totals/.test(head) || /^total /.test(head) || /^average/.test(head) || /^current odometer/.test(head) || /^fuel type,/.test(head)) return;
+      if (!mode) { skipped++; return; }
+      try {
+        if (mode === 'trips') {
+          var km = parseFloat(cells[4]);
+          if (!validDate(cells[0]) || !cells[1] || !cells[2] || !(km > 0) || isFutureDate(cells[0])) { skipped++; return; }
+          state.trips.push({ id: newId('t'), date: cells[0], from: cells[1], to: cells[2], purpose: cells[3] || 'Other', km: km, odometer: cells[5] ? Number(cells[5]) || null : null });
+          added.trips++;
+        } else if (mode === 'fuel') {
+          var litres = parseFloat(cells[1]), cost = parseFloat(cells[2]);
+          if (!validDate(cells[0]) || !(litres > 0) || isNaN(cost) || cost < 0 || isFutureDate(cells[0])) { skipped++; return; }
+          state.fuel.push({ id: newId('f'), date: cells[0], litres: litres, cost: cost, odometer: cells[4] ? Number(cells[4]) || null : null });
+          added.fuel++;
+        } else {
+          var mCost = parseFloat(cells[3]);
+          if (!validDate(cells[0]) || !cells[1] || isNaN(mCost) || mCost < 0 || isFutureDate(cells[0])) { skipped++; return; }
+          state.maintenance.push({ id: newId('m'), date: cells[0], type: cells[1], note: cells[2] || '', cost: mCost });
+          added.maintenance++;
+        }
+      } catch (e) { skipped++; }
+    });
+    save(); render();
+    return { added: added, skipped: skipped };
+  }
+  function exportJsonText() { return JSON.stringify({ app: 'Xgo Vehicle Log', version: VERSION, exported: todayStr(), vehicle: state.vehicle, trips: state.trips, fuel: state.fuel, maintenance: state.maintenance }, null, 2); }
+  function importJsonText(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return { ok: false, error: 'That file is not valid JSON.' }; }
+    if (!data || !Array.isArray(data.trips) || !Array.isArray(data.fuel) || !Array.isArray(data.maintenance)) return { ok: false, error: 'That JSON does not look like a Vehicle Log backup (needs trips, fuel and maintenance lists).' };
+    state = normalise(data); save(); render();
+    return { ok: true };
+  }
+  function downloadFile(filename, content, type) {
+    try {
+      var blob = new Blob([content], { type: type });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function readFileInput(input, done) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (typeof FileReader === 'undefined') return;
+    var reader = new FileReader();
+    reader.onload = function () { done(String(reader.result || '')); };
+    reader.readAsText(file);
   }
 
   document.getElementById('exportBtn').addEventListener('click', function () {
-    var csv = buildCsv();
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'xgo-vehicle-log-demo.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setMsg('exportMsg', 'Demo CSV downloaded.', true); logDemo('Demo CSV downloaded (local file, nothing uploaded).');
+    if (downloadFile('xgo-vehicle-log-demo.csv', buildCsv(), 'text/csv;charset=utf-8')) { setMsg('exportMsg', 'Demo CSV downloaded.', true); logDemo('Demo CSV downloaded (local file, nothing uploaded).'); }
+    else setMsg('exportMsg', 'Download was blocked in this browser — CSV is still available in the app.', false);
+  });
+  document.getElementById('exportTripsBtn').addEventListener('click', function () { downloadFile('xgo-vehicle-log-trips-demo.csv', buildCsvSection('trips'), 'text/csv;charset=utf-8'); setMsg('exportMsg', 'Trips CSV downloaded.', true); logDemo('Trips CSV downloaded.'); });
+  document.getElementById('exportFuelBtn').addEventListener('click', function () { downloadFile('xgo-vehicle-log-fuel-demo.csv', buildCsvSection('fuel'), 'text/csv;charset=utf-8'); setMsg('exportMsg', 'Fuel CSV downloaded.', true); logDemo('Fuel CSV downloaded.'); });
+  document.getElementById('exportMaintBtn').addEventListener('click', function () { downloadFile('xgo-vehicle-log-maintenance-demo.csv', buildCsvSection('maintenance'), 'text/csv;charset=utf-8'); setMsg('exportMsg', 'Maintenance CSV downloaded.', true); logDemo('Maintenance CSV downloaded.'); });
+  document.getElementById('exportJsonBtn').addEventListener('click', function () { downloadFile('xgo-vehicle-log-backup-demo.json', exportJsonText(), 'application/json'); setMsg('exportMsg', 'JSON backup downloaded (demo data, local file).', true); logDemo('JSON backup downloaded.'); });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); logDemo('Print view opened.'); });
+  document.getElementById('importCsvFile').addEventListener('change', function (e) {
+    readFileInput(e.target, function (text) {
+      var r = importCsvText(text);
+      setMsg('exportMsg', 'CSV imported: ' + r.added.trips + ' trip(s), ' + r.added.fuel + ' fuel, ' + r.added.maintenance + ' maintenance. Skipped ' + r.skipped + ' row(s).', true);
+      logDemo('CSV imported: ' + (r.added.trips + r.added.fuel + r.added.maintenance) + ' entries, ' + r.skipped + ' skipped.');
+      e.target.value = '';
+    });
+  });
+  document.getElementById('importJsonFile').addEventListener('change', function (e) {
+    readFileInput(e.target, function (text) {
+      var r = importJsonText(text);
+      setMsg('exportMsg', r.ok ? 'JSON backup restored.' : r.error, r.ok);
+      if (r.ok) logDemo('JSON backup restored.');
+      e.target.value = '';
+    });
   });
 
   document.getElementById('resetBtn').addEventListener('click', function () {
     state = clone(seed); save(); render();
     setMsg('exportMsg', 'Demo data reset to the starter demo entries.', true); logDemo('Demo data reset to starter entries.');
   });
-
   document.getElementById('clearBtn').addEventListener('click', function () {
-    state = { trips: [], fuel: [], maintenance: [] }; save(); render();
+    state = normalise({ vehicle: clone(state.vehicle), trips: [], fuel: [], maintenance: [] }); save(); render();
     setMsg('exportMsg', 'All demo data cleared.', true); logDemo('All demo data cleared.');
   });
-
   document.getElementById('clearLogBtn').addEventListener('click', function () {
-    if(els.demoLog) els.demoLog.innerHTML='';
+    if (els.demoLog) els.demoLog.innerHTML = '';
     logDemo('Demo log cleared (demo).');
   });
   setDefaultDates();
   render();
   logDemo('Demo log started — Demo Ute, starter demo entries loaded, local only.');
 
-  // Small test hook (used by jsdom tests only; no network, no data leaves the browser).
-  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, buildCsv: buildCsv, seed: clone(seed), logDemo: logDemo, renderAfter: renderAfter, saveNow: saveNow };
+  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, getFuelStats: getFuelStats,
+    getServiceReminder: getServiceReminder, getMonthlySummary: getMonthlySummary,
+    buildCsv: buildCsv, buildCsvSection: buildCsvSection, importCsvText: importCsvText,
+    exportJsonText: exportJsonText, importJsonText: importJsonText,
+    seed: clone(seed), logDemo: logDemo, renderAfter: renderAfter, saveNow: saveNow,
+    version: VERSION, get filterState() { return filterState; }, setFilter: function (f) { filterState = Object.assign({ search: '', from: '', to: '', purpose: '' }, f); renderTrips(); renderFuel(); renderMaint(); } };
 })();
 </script>
 </body>
