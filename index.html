@@ -7,22 +7,26 @@
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f2f5f7;color:#1c2b33}
-  header{background:#0b3d5c;color:#fff;padding:20px 16px}
+  :root{--radius:16px;--shadow:0 6px 24px rgba(11,61,92,.10),0 1px 4px rgba(11,61,92,.08)}
+  header{background:linear-gradient(135deg,#0b3d5c,#0e5578);color:#fff;padding:16px}
+  body{line-height:1.5;background:linear-gradient(180deg,#eef4f7,#f2f5f7 240px)}
+  .stat b,td{font-variant-numeric:tabular-nums}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   header .wrap,main{max-width:1100px;margin:0 auto}
   header h1{margin:0;font-size:28px}
   header p{margin:8px 0 0;opacity:.92;max-width:680px}
   .badge{display:inline-block;background:#7a5b00;color:#ffe08a;border:1px solid #a8871f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-top:10px}
   main{padding:16px}
-  .vehicle{background:#fff;border:1px solid #dfe6ea;border-left:6px solid #0b3d5c;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+  .vehicle{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-left:6px solid #0b3d5c;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;box-shadow:var(--shadow)}
   .vehicle b{font-size:18px}
   .vehicle span{color:#5a6b73;font-size:14px}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-  .stat{background:#fff;border:1px solid #dfe6ea;border-radius:12px;padding:14px}
+  .stat{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
   .stat b{font-size:26px;display:block}
   .stat span{color:#5a6b73;font-size:13px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
-  .card{background:#fff;border:1px solid #dfe6ea;border-radius:12px;padding:16px;margin-bottom:16px}
+  .card{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #dfe6ea;border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
   .card h2{margin:0 0 4px;font-size:18px}
   .card p.hint{margin:0 0 12px;color:#5a6b73;font-size:13px}
   form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -30,7 +34,14 @@
   label{font-size:13px;font-weight:600;color:#33454f;display:block;margin-bottom:4px}
   input,select{width:100%;padding:9px 10px;border:1px solid #c4d0d6;border-radius:8px;font:inherit;background:#fff}
   input:focus,select:focus{outline:2px solid #0b3d5c;outline-offset:1px}
-  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;padding:10px 14px;font-weight:700}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid #0b3d5c;background:#0b3d5c;color:#fff;padding:10px 14px;font-weight:700;min-height:44px}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0b6e4f;outline-offset:2px}
+  input,select{min-height:44px}
+  .demo-log{list-style:none;margin:0;padding:0;font-size:13px}
+  .demo-log li{padding:8px 0;border-bottom:1px solid #e6ebee;display:flex;gap:8px}
+  .demo-log li:last-child{border-bottom:0}
+  .demo-log time{color:#5a6b73;font-variant-numeric:tabular-nums;flex:none}
+  .log-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
   button.secondary{background:#fff;color:#0b3d5c}
   button.danger{background:#fff;color:#8a1f1f;border-color:#c98a8a}
   button:hover{filter:brightness(1.08)}
@@ -50,7 +61,7 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>Xgo Vehicle Log</h1>
+    <h1><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-5px"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v5h-2"/><path d="M5 11h14v5h-2"/><circle cx="8" cy="16" r="1.8"/><circle cx="16" cy="16" r="1.8"/><path d="M3 16h2"/></svg> Xgo Vehicle Log <span style="font-size:13px;font-weight:600;opacity:.85">v1.1</span></h1>
     <p>A simple logbook for one vehicle: record trips, fuel and maintenance, and see the running totals. Demo data only — nothing here is a real vehicle, rego or location.</p>
     <span class="badge">DEMO DATA ONLY &middot; STORED IN THIS BROWSER ONLY</span>
   </div>
@@ -160,10 +171,16 @@
     </div>
     <p class="msg" id="exportMsg" role="status"></p>
   </section>
+
+  <section class="card" aria-label="Demo log">
+    <div class="log-head"><h2 style="margin:0">Demo log</h2><button type="button" class="secondary" id="clearLogBtn">Clear demo log</button></div>
+    <p class="hint" style="margin:6px 0 8px">Demo log &middot; simulated entries only &mdash; records only this browser&rsquo;s local demo entries, newest first, kept to the latest 8. Nothing is sent anywhere.</p>
+    <ul class="demo-log" id="demoLog"></ul>
+  </section>
 </main>
 
 <footer>
-  Xgo Vehicle Log v1.0 — demo only. All entries are demo data stored only in this browser (localStorage). No account, no server, no tracking, no real vehicle, rego or personal location.
+  Xgo Vehicle Log v1.1 — demo only. Privacy: local-only — entries, totals and log stay in this browser (localStorage); no account, no server, no tracking, no real vehicle, rego or personal location.
 </footer>
 
 <script>
@@ -203,6 +220,15 @@
   var uidCounter = 0;
   function newId(prefix) { uidCounter += 1; return prefix + Date.now().toString(36) + uidCounter; }
 
+  function logDemo(msg){
+    var el=document.getElementById('demoLog'); if(!el) return;
+    var li=document.createElement('li');
+    var tm=document.createElement('time'); tm.textContent=new Date().toLocaleTimeString('en-AU');
+    var sp=document.createElement('span'); sp.textContent=msg;
+    li.appendChild(tm); li.appendChild(sp);
+    el.insertBefore(li, el.firstChild);
+    while(el.children.length>8) el.removeChild(el.lastChild);
+  }
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in-memory only */ }
   }
@@ -285,7 +311,7 @@
     if (!date || !from || !to || !(km > 0)) { setMsg('tripMsg', 'Please fill in a date, from, to and a distance over 0 km.', false); return; }
     state.trips.push({ id: newId('t'), date: date, from: from, to: to, purpose: document.getElementById('tripPurpose').value, km: km });
     save(); render(); e.target.reset(); setDefaultDates();
-    setMsg('tripMsg', 'Demo trip added.', true);
+    setMsg('tripMsg', 'Demo trip added.', true); logDemo('Demo trip added: '+from+' to '+to+', '+km+' km.');
   });
 
   document.getElementById('fuelForm').addEventListener('submit', function (e) {
@@ -296,7 +322,7 @@
     if (!date || !(litres > 0) || isNaN(cost) || cost < 0) { setMsg('fuelMsg', 'Please fill in a date, litres over 0 and a cost of $0 or more.', false); return; }
     state.fuel.push({ id: newId('f'), date: date, litres: litres, cost: cost });
     save(); render(); e.target.reset(); setDefaultDates();
-    setMsg('fuelMsg', 'Demo fuel entry added.', true);
+    setMsg('fuelMsg', 'Demo fuel entry added.', true); logDemo('Demo fuel added: '+litres+' L, $'+cost.toFixed(2)+'.');
   });
 
   document.getElementById('maintForm').addEventListener('submit', function (e) {
@@ -306,7 +332,7 @@
     if (!date || isNaN(cost) || cost < 0) { setMsg('maintMsg', 'Please fill in a date and a cost of $0 or more.', false); return; }
     state.maintenance.push({ id: newId('m'), date: date, type: document.getElementById('maintType').value, note: document.getElementById('maintNote').value.trim(), cost: cost });
     save(); render(); e.target.reset(); setDefaultDates();
-    setMsg('maintMsg', 'Demo maintenance entry added.', true);
+    setMsg('maintMsg', 'Demo maintenance entry added.', true); logDemo('Demo maintenance added: '+document.getElementById('maintType').value+', $'+cost.toFixed(2)+'.');
   });
 
   document.querySelector('main').addEventListener('click', function (e) {
@@ -315,7 +341,7 @@
     var kind = btn.getAttribute('data-kind');
     var id = btn.getAttribute('data-id');
     state[kind] = state[kind].filter(function (x) { return x.id !== id; });
-    save(); render();
+    save(); render(); logDemo('Demo entry deleted ('+kind+').');
   });
 
   function buildCsv() {
@@ -353,24 +379,29 @@
     a.href = url; a.download = 'xgo-vehicle-log-demo.csv';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setMsg('exportMsg', 'Demo CSV downloaded.', true);
+    setMsg('exportMsg', 'Demo CSV downloaded.', true); logDemo('Demo CSV downloaded (local file, nothing uploaded).');
   });
 
   document.getElementById('resetBtn').addEventListener('click', function () {
     state = clone(seed); save(); render();
-    setMsg('exportMsg', 'Demo data reset to the starter demo entries.', true);
+    setMsg('exportMsg', 'Demo data reset to the starter demo entries.', true); logDemo('Demo data reset to starter entries.');
   });
 
   document.getElementById('clearBtn').addEventListener('click', function () {
     state = { trips: [], fuel: [], maintenance: [] }; save(); render();
-    setMsg('exportMsg', 'All demo data cleared.', true);
+    setMsg('exportMsg', 'All demo data cleared.', true); logDemo('All demo data cleared.');
   });
 
+  document.getElementById('clearLogBtn').addEventListener('click', function () {
+    var el=document.getElementById('demoLog'); if(el) el.innerHTML='';
+    logDemo('Demo log cleared (demo).');
+  });
   setDefaultDates();
   render();
+  logDemo('Demo log started — Demo Ute, starter demo entries loaded, local only.');
 
   // Small test hook (used by jsdom tests only; no network, no data leaves the browser).
-  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, buildCsv: buildCsv, seed: clone(seed) };
+  window.__xgoVehicleLog = { get state() { return state; }, getTotals: getTotals, buildCsv: buildCsv, seed: clone(seed), logDemo: logDemo };
 })();
 </script>
 </body>
